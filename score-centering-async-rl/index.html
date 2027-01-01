@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Beyond Score Centering: What Else Can We Optimize in Async RL?</title>
+<meta name="citation_title" content="Beyond Score Centering: What Else Can We Optimize in Async RL?">
+<meta name="citation_author" content="Qiuyang Mang">
+<meta name="citation_author" content="Yichuan Wang">
+<meta name="citation_publication_date" content="2026">
+<link rel="canonical" href="https://sky-posttrain.github.io/score-centering-async-rl/">
 <meta name="description" content="Score centering in async RL: what it fixes, what it leaves, a state-level KL mask, and buffer sampling.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Sans:wght@500&display=swap">
@@ -109,8 +114,8 @@
 
 <article class="wrap">
   <div class="col">
-    <div class="titlebox"><h1><span>Beyond Score Centering:<br>What Else Can We Optimize In Async RL?</span></h1><img class="logo" src="fig/berkeley.svg" alt="UC Berkeley"></div>
-    <p class="byline"><span class="authors"><a href="https://joyemang33.github.io">Qiuyang Mang</a><sup>*</sup>, <a href="https://yichuan-w.github.io">Yichuan Wang</a><sup>*</sup></span><span class="aff"><sup>*</sup>Equal contribution · UC Berkeley</span></p>
+    <div class="titlebox"><h1><span>Beyond Score Centering:<br>What Else Can We Optimize in Async RL?</span></h1><img class="logo" src="fig/berkeley.svg" alt="UC Berkeley"></div>
+    <p class="byline"><span class="authors"><a href="https://joyemang33.github.io">Qiuyang Mang</a><sup>*</sup>, <a href="https://yichuan-w.github.io">Yichuan Wang</a><sup>*</sup></span><span class="aff"><sup>*</sup>Equal contribution · UC Berkeley · November 2026 · <a href="#cite">Cite this work</a></span></p>
     <p class="codeline" style="margin:-14px 0 26px;font-size:16px;"><u>Code and data are now open source:</u> <a href="https://github.com/yichuan-w/Async-RL-Science">github.com/yichuan-w/Async-RL-Science</a>, with the runs and plotting scripts behind every figure in this post.</p>
     <div class="dek"><div><a href="https://arxiv.org/abs/2609.20807">Score centering (SC)</a> has recently drawn wide attention in LLM RL. In async RL the sampler and the trainer hold different weights, so the trajectories the trainer learns from often come from a policy several steps old, which easily makes training unstable. SC's fix is simple: subtract from each token's score its expectation under the sampler, which cancels the drift that the old policy brings in. This post uses experiments to explain the core idea of SC and how it works. Beyond SC itself and the tricks widely discussed alongside it, we follow the same idea to revisit other key components of async RL and make training more stable and efficient. At the end we present two findings that, with SC and the KL penalty on, further improve training quality and stability markedly: (1) replacing the mask based on token-level probability ratios with a mask based on state-level KL divergence; (2) switching how the trainer draws trajectories from the buffer from greedy to random sampling.</div></div>
     <div><p>First, some notation. In async RL the sampler \(\mu\) and the trainer \(\pi\) are decoupled: the sampler generates trajectories with the weights it holds, and the trainer takes optimizer steps on that data while it keeps updating. If a trajectory reaches the trainer at step \(k\) and was sampled by \(\mu = \pi_{\theta_{k-\mathrm{a}}}\), we say its policy age is \(\mathrm{a}\), i.e. the trainer is now computing gradients on data from a policy \(\mathrm{a}\) steps old.</p></div>
@@ -345,6 +350,17 @@ that is, at positions where \(d(s)\) exceeds the threshold, both the policy term
     </ol>
     <h2 id="backh"><span>Acknowledgements</span></h2>
     <div><p>We thank <a href="https://modal.com">Modal</a> for providing GPUs and Joseph Gonzalez for his advice.</p></div>
+    <h2 id="cite"><span>Cite this work</span></h2>
+    <p>Qiuyang Mang and Yichuan Wang. <a href="https://sky-posttrain.github.io/score-centering-async-rl/">Beyond Score Centering: What Else Can We Optimize in Async RL?</a> Sky Posttrain technical blog, November 2026.</p>
+    <p><a href="citation.bib" download>Download BibTeX (.bib)</a></p>
+    <pre style="overflow-x:auto;white-space:pre;padding:14px;background:var(--soft);border:1px solid var(--rule);"><code>@misc{mangwang2026beyondscorecentering,
+  title        = {Beyond Score Centering: What Else Can We Optimize in Async {RL}?},
+  author       = {Mang, Qiuyang and Wang, Yichuan},
+  year         = {2026},
+  month        = nov,
+  howpublished = {Sky Posttrain technical blog},
+  url          = {https://sky-posttrain.github.io/score-centering-async-rl/}
+}</code></pre>
     <h2 id="brefh"><span>References</span></h2>
     <div><ol class="refs"><li>Martin Marek and Max Ryabinin. <a href="https://arxiv.org/abs/2609.20807">Score Centering Stabilizes Off-policy Reinforcement Learning</a>. arXiv:2609.20807, 2026.</li><li>Shu Liu, Qi Fang and Shubham Agarwal. <a href="https://rl-cookbook.github.io/sc-drift-and-distance/">Drift and Distance: When Is Score Centering Enough in Async RL?</a> Blog post, 2026.</li><li>Yihua Zhang. <a href="https://normaluhr.github.io/en/p/score-function-centering/">Score Function Centering Made Simple: Understanding Trainer-Generator Mismatch in Async RL from the Score Function</a>. Blog post, 2026.</li><li>Yihua Zhang. <a href="https://normaluhr.github.io/en/p/score-function-centering-kl/">Score Function Centering: Why a Stale Rollout Does Not Have to Be Importance Sampled</a>. Blog post, 2026.</li><li>Yichuan Wang. <a href="https://yichuan-w.github.io/asset/talks/rl-reinforce-to-score-centering.html">From REINFORCE to Score Centering</a>. Talk slides, 2026.</li><li>Feng Yao, Liyuan Liu, Dinghuai Zhang, Chengyu Dong, Jingbo Shang and Jianfeng Gao. <a href="https://fengyao.notion.site/off-policy-rl">Your Efficient RL Framework Secretly Brings You Off-Policy RL Training</a>. Blog post, 2025.</li><li>Jiacai Liu, Yingru Li et al. <a href="https://richardli.xyz/post/rl-collapse-training-inference/">When Speed Kills Stability: Demystifying RL Collapse from the Training-Inference Mismatch</a>. Blog post, 2025.</li><li>Penghui Qi et al. <a href="https://arxiv.org/abs/2602.04879">Rethinking the Trust Region in LLM Reinforcement Learning</a>. ICML 2026. arXiv:2602.04879.</li><li>Yingru Li, Jiacai Liu, Jiawei Xu, Yuxuan Tong, Ziniu Li and Baoxiang Wang. <a href="https://proceedings.mlr.press/v306/li26dp.html">Trust Region Masking for Long-Horizon LLM Reinforcement Learning</a>. ICML 2026, PMLR 306. arXiv:2512.23075.</li><li>Qing Wang, Yingru Li, Jiechao Xiong and Tong Zhang. <a href="https://arxiv.org/abs/2501.15034">Divergence-Augmented Policy Optimization</a>. NeurIPS 2019.</li><li>Kanishk Gandhi et al. <a href="https://arxiv.org/abs/2404.03683">Stream of Search (SoS): Learning to Search in Language</a>. arXiv:2404.03683, 2024.</li></ol></div>
   </div>
